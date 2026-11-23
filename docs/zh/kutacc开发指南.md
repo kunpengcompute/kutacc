@@ -1,17 +1,15 @@
 # KuTACC开发指南
 
 - **[总述](#总述)**  
-
 - **[KuTACC库函数说明](#kutacc库函数说明)**  
 
 ## 总述
 
-KuTACC是基于鲲鹏平台的Transformer模型融合算子库，采用C/C++实现，针对AI算子各层核心算子进行优化，并提供相应接口用于在应用中直接调用，为AI应用提供高效算力支撑。目前KuTACC基于毕昇编译器和libstdc++标准库实现，对gcc编译器暂未支持。
+KuTACC是基于鲲鹏平台的Transformer模型融合算子库，采用C/C++实现，针对AI算子各层核心算子进行优化，并提供相应接口用于在应用中直接调用，为AI应用提供高效算力支撑。当前KuTACC基于毕昇编译器和libstdc++标准库实现，对gcc编译器暂未支持。
 
 ## KuTACC库函数说明
 
 - **[函数说明](#函数说明)**  
-
 - **[函数定义](#函数定义)**  
 
 ### 函数说明
@@ -20,7 +18,7 @@ KuTACC是基于鲲鹏平台的Transformer模型融合算子库，采用C/C++实�
 
 版本查询函数使用全局 C 链接名称，其余函数及 Tensor 位于 `kutacc` 命名空间，使用 C++ 调用。接口定义保留模板参数和默认参数，省略可见性宏 `kutacc_export`。参数表中的形状、单位及输入/输出方向以头文件和对应实现为依据。`const Tensor&` 限定的是张量描述对象，其底层数据仍可能作为输出写入。
 
-示例中的算子调用片段需放入已准备好数据、缓冲区和通信环境的 C++ 程序；它们不包含完整的模型或分布式初始化流程。使用头文件时可先显式包含其依赖的标准库头文件：
+示例中的算子调用片段需放入已准备好数据、缓冲区和通信环境的 C++ 程序；它们不包含完整的模型或分布式初始化流程。使用头文件时可先显式包含其依赖的标准库头文件。
 
 ```cpp
 #include <array>
@@ -126,6 +124,7 @@ int main()
 ```
 
 **说明：**
+
 >版本信息以实际运行结果为准。
 
 ##### tensor（张量描述）
@@ -3970,7 +3969,7 @@ kutacc::gridself_attention_bias_linear(input, bias_weight, bias, batch, seq_len,
 
 ```cpp
 void gridself_attention_linear_transpose_trans(bfloat16_t* x, bfloat16_t* pack_x, bfloat16_t* q_proj, bfloat16_t* k_proj, bfloat16_t* v_proj, bfloat16_t* g_proj,
-bfloat16_t* pbias_proj, bfloat16_t* q, bfloat16_t* k, bfloat16_t* v, bfloat16_t* g, bfloat16_t* pair_bias, int batch, int seq_len, int nheads, int head_size, bool trans);
+    bfloat16_t* pbias_proj, bfloat16_t* q, bfloat16_t* k, bfloat16_t* v, bfloat16_t* g, bfloat16_t* pair_bias, int batch, int seq_len, int nheads, int head_size, bool trans);
 ```
 
 **参数**
@@ -4267,7 +4266,7 @@ kutacc::adpln_merge_bf16(x, s_c, s_w, s_b, c_b2, B, M, D, D1, pack_x, dopack);
 **接口定义**
 
 ```cpp
-void bgemm_pack_weight_bf16(bfloat16_t *weight,bfloat16_t *packed_weight,int M, int N);
+void bgemm_pack_weight_bf16(bfloat16_t *weight, bfloat16_t *packed_weight, int M, int N);
 ```
 
 **参数**
@@ -4299,7 +4298,7 @@ kutacc::bgemm_pack_weight_bf16(weight, packed_weight, M, N);
 
 ```cpp
 template<typename w_t>
-void glu_pack_weight(float *wptr, w_t *packed_weight,int num_channels, int num_intermediate, bool hasbatch);
+void glu_pack_weight(float *wptr, w_t *packed_weight, int num_channels, int num_intermediate, bool hasbatch);
 ```
 
 **模板参数**
@@ -4817,7 +4816,7 @@ kutacc::outer_product_mean(
 
 - **[glu_swish](#glu_swish)**
 
-本模块实现位于 `src/glu`，公开声明位于头文件 AlphaFold3 区域，因此归入 AlphaFold3 接口。`glu_swish` 当前显式实例化的类型组合为 `(bfloat16_t, bfloat16_t, bfloat16_t, bfloat16_t)`、`(float, bfloat16_t, float, float)` 和 `(float, float, float, float)`。
+本模块实现位于 `src/glu`，公开声明位于 AlphaFold3 头文件区域，因此归入 AlphaFold3 接口。`glu_swish` 当前显式实例化的类型组合为 `(bfloat16_t, bfloat16_t, bfloat16_t, bfloat16_t)`、`(float, bfloat16_t, float, float)` 和 `(float, float, float, float)`。
 
 ###### glu_pack_weight_bf16
 
@@ -4888,7 +4887,7 @@ kutacc::glu_pack_left_bf16(matA, packed_matA, M, N);
 **接口定义**
 
 ```cpp
-void glu_sigmoid(bfloat16_t* xptr,float* wptr,bfloat16_t* maskptr,bfloat16_t* resultptr, int Bn, int Nb, int num_channels);
+void glu_sigmoid(bfloat16_t* xptr, float* wptr, bfloat16_t* maskptr, bfloat16_t* resultptr, int Bn, int Nb, int num_channels);
 ```
 
 **参数**
@@ -4997,3 +4996,9 @@ void glu_swish(x_t* xptr, r_t* resultptr, int shape0, int bucket, int num_channe
 ```cpp
 kutacc::glu_swish(xptr, resultptr, shape0, bucket, num_channels, num_intermediate, w1, w2, hasbatch);
 ```
+
+## 修订记录
+
+| 文档版本 | 日期 | 修改内容 |
+| --- | --- | --- |
+| 01 | 2026-06-30 | 第一次正式发布。 |

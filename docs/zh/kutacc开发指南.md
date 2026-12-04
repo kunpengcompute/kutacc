@@ -1,16 +1,10 @@
 # KuTACC开发指南
 
-- **[总述](#总述)**  
-- **[KuTACC库函数说明](#kutacc库函数说明)**  
-
 ## 总述
 
 KuTACC是基于鲲鹏平台的Transformer模型融合算子库，采用C/C++实现，针对AI算子各层核心算子进行优化，并提供相应接口用于在应用中直接调用，为AI应用提供高效算力支撑。当前KuTACC基于毕昇编译器和libstdc++标准库实现，对gcc编译器暂未支持。
 
 ## KuTACC库函数说明
-
-- **[函数说明](#函数说明)**  
-- **[函数定义](#函数定义)**  
 
 ### 函数说明
 
@@ -30,23 +24,9 @@ KuTACC是基于鲲鹏平台的Transformer模型融合算子库，采用C/C++实�
 
 ### 函数定义
 
-- **[通用接口](#通用接口)**
-
-- **[DeepSeek（DS）接口](#deepseekds接口)**
-
-- **[AlphaFold3 接口](#alphafold3-接口)**
-
 #### 通用接口
 
-- **[version（版本信息）](#version版本信息)**
-
-- **[tensor（张量描述）](#tensor张量描述)**
-
 ##### version（版本信息）
-
-- **[返回值与版本结构体](#返回值与版本结构体)**
-
-- **[kutacc_get_version](#kutacc_get_version)**
 
 ###### 返回值与版本结构体
 
@@ -129,7 +109,7 @@ int main()
 
 ##### tensor（张量描述）
 
-- **[Tensor](#tensor)**
+
 
 ###### Tensor
 
@@ -205,53 +185,9 @@ int main()
 
 #### DeepSeek（DS）接口
 
-- **[attention/flash_mla](#attentionflash_mla)**
-
-- **[attention/flash_mha](#attentionflash_mha)**
-
-- **[core/matmul](#corematmul)**
-
-- **[core/kurmcl](#corekurmcl)**
-
-- **[utils](#utils)**
-
-- **[rmsnorm](#rmsnorm)**
-
-- **[embedding](#embedding)**
-
-- **[moe](#moe)**
-
-- **[pp](#pp)**
-
-- **[comm](#comm)**
-
-- **[mt](#mt)**
-
-- **[async](#async)**
-
-- **[mul_scalar_add](#mul_scalar_add)**
-
-- **[math](#math)**
-
-- **[rope](#rope)**
-
-- **[silu_mul](#silu_mul)**
-
 ##### attention/flash_mla
 
 源码模块：`kunpeng/kutacc/src/attention/flash_mla`。
-
-- **[flash_mla_meta_create](#flash_mla_meta_create)**
-
-- **[flash_mla_meta_destory](#flash_mla_meta_destory)**
-
-- **[flash_mla_dense_decode_sched](#flash_mla_dense_decode_sched)**
-
-- **[flash_mla_sparse_decode_sched](#flash_mla_sparse_decode_sched)**
-
-- **[flash_mla_dense_decode](#flash_mla_dense_decode)**
-
-- **[flash_mla_sparse_decode](#flash_mla_sparse_decode)**
 
 相关类型：`typedef struct FlashMLAMeta *FlashMLAMetaHandle;`。使用顺序为 create → dense/sparse sched → 按 `extra_bytes` 分配缓冲区 → 对应 decode → destory。调度与解码的形状、TopK 和打包配置必须一致。
 
@@ -489,16 +425,6 @@ kutacc::flash_mla_sparse_decode(
 
 源码模块：`kunpeng/kutacc/src/attention/flash_mha`。
 
-- **[get_flash_attention_block](#get_flash_attention_block)**
-
-- **[flash_attention_v_block_pack](#flash_attention_v_block_pack)**
-
-- **[flash_attention_k_block_pack](#flash_attention_k_block_pack)**
-
-- **[flash_attention](#flash_attention)**
-
-- **[varlen_attention](#varlen_attention)**
-
 先通过 `get_flash_attention_block` 查询 `br`、`bc`，据此分配线程临时缓冲区及补齐 KV 长度。使用预打包 KV 时，先调用 K/V 打包接口。
 
 ###### get_flash_attention_block
@@ -700,30 +626,6 @@ kutacc::varlen_attention(q, k, v, out, causal, softmax_scale, query_start_loc, k
 ##### core/matmul
 
 源码模块：`kunpeng/kutacc/src/core/matmul`。
-
-- **[get_s8_s8_gemm_bf16_dq_tmpc_size](#get_s8_s8_gemm_bf16_dq_tmpc_size)**
-
-- **[s8_s8_gemm_bf16_dq](#s8_s8_gemm_bf16_dq)**
-
-- **[s8_s8_packed_gemm_bf16_dq](#s8_s8_packed_gemm_bf16_dq)**
-
-- **[s8_gemm_pack](#s8_gemm_pack)**
-
-- **[get_fusedmoe_s8gemm_workspace_size](#get_fusedmoe_s8gemm_workspace_size)**
-
-- **[s8_gemm_pack_fusedmoe](#s8_gemm_pack_fusedmoe)**
-
-- **[fusedmoe_gateup](#fusedmoe_gateup)**
-
-- **[fusedmoe_down](#fusedmoe_down)**
-
-- **[bf16_packed_gemm](#bf16_packed_gemm)**
-
-- **[bf16_gemm_pack](#bf16_gemm_pack)**
-
-- **[batch_bf16_gemm_pack](#batch_bf16_gemm_pack)**
-
-- **[batch_bf16_s8_packed_gemm_bf16](#batch_bf16_s8_packed_gemm_bf16)**
 
 相关类型：`using MatrixTilingBlock = std::tuple<int64_t, int64_t, int64_t>;`，依次表示 `(tile_m, tile_n, tile_k)`。INT8 GEMM 要求 M/N/K 分别为对应块大小的整数倍，且 `K % 4 == 0`、`tile_k % 4 == 0`；充分利用线程时应满足 `(M / tile_m) * (N / tile_n) * (K / tile_k) == thread_num`。打包和计算使用兼容的分块参数，临时空间按对应查询接口的单位分配。
 
@@ -1193,10 +1095,6 @@ kutacc::batch_bf16_s8_packed_gemm_bf16(bs, m, n, k, stride_bs, stride_m, act, we
 
 源码模块：`kunpeng/kutacc/src/core/kurmcl`。
 
-- **[kurmcl_comm_create](#kurmcl_comm_create)**
-
-- **[kurmcl_barrier](#kurmcl_barrier)**
-
 **相关类型**
 
 ```cpp
@@ -1291,12 +1189,6 @@ kutacc::kurmcl_barrier(conn_info);
 ##### utils
 
 源码模块：`kunpeng/kutacc/src/utils`。
-
-- **[quant](#quant)**
-
-- **[quant_pack](#quant_pack)**
-
-- **[quant_save_pack](#quant_save_pack)**
 
 ###### quant
 
@@ -1409,10 +1301,6 @@ kutacc::quant_save_pack(
 
 源码模块：`kunpeng/kutacc/src/rmsnorm`。
 
-- **[rmsnorm](#rmsnorm-1)**
-
-- **[rmsnorm_quant](#rmsnorm_quant)**
-
 ###### rmsnorm
 
 执行 RMS 归一化和权重缩放；模板参数控制是否在归一化前融合残差。
@@ -1510,8 +1398,6 @@ kutacc::rmsnorm_quant<false>(
 
 源码模块：`kunpeng/kutacc/src/embedding`。
 
-- **[embedding](#embedding-1)**
-
 ###### embedding
 
 根据 token 索引查询嵌入表，支持通过词表起止索引限定有效词表范围。
@@ -1551,22 +1437,6 @@ kutacc::embedding(input, weight, out, element_size, n_tokens, hidden, vocab_star
 ##### moe
 
 源码模块：`kunpeng/kutacc/src/moe`。
-
-- **[moe_dispatch_init](#moe_dispatch_init)**
-
-- **[moe_dispatch_send](#moe_dispatch_send)**
-
-- **[moe_dispatch_recv](#moe_dispatch_recv)**
-
-- **[moe_dispatch_finalize](#moe_dispatch_finalize)**
-
-- **[moe_combine_init](#moe_combine_init)**
-
-- **[moe_combine_send](#moe_combine_send)**
-
-- **[moe_combine_recv](#moe_combine_recv)**
-
-- **[moe_combine_finalize](#moe_combine_finalize)**
 
 先创建 KuRMCL 通信器，再初始化 dispatch/combine。每批次先提交 send，再通过 recv 等待并处理结果；使用结束后调用对应 finalize。
 
@@ -1867,14 +1737,6 @@ kutacc::moe_combine_finalize();
 
 源码模块：`kunpeng/kutacc/src/pp`。
 
-- **[pp_init](#pp_init)**
-
-- **[pp_put](#pp_put)**
-
-- **[pp_recv](#pp_recv)**
-
-- **[pp_barrier](#pp_barrier)**
-
 ###### pp_init
 
 初始化流水线并行的跨通信器激活传输。
@@ -1997,40 +1859,6 @@ kutacc::pp_barrier(remote_rank, ds_conn_info);
 ##### comm
 
 源码模块：`kunpeng/kutacc/src/comm`。
-
-- **[shm_alltoall_request_create](#shm_alltoall_request_create)**
-
-- **[shm_alltoall_request_init](#shm_alltoall_request_init)**
-
-- **[shm_alltoall_request_destroy](#shm_alltoall_request_destroy)**
-
-- **[shm_alltoall2D](#shm_alltoall2d)**
-
-- **[shm_allreduce_request_create](#shm_allreduce_request_create)**
-
-- **[shm_allreduce_request_init](#shm_allreduce_request_init)**
-
-- **[shm_allreduce_request_destroy](#shm_allreduce_request_destroy)**
-
-- **[shm_allreduce](#shm_allreduce)**
-
-- **[shm_reduce_scatter_request_create](#shm_reduce_scatter_request_create)**
-
-- **[shm_reduce_scatter_request_init](#shm_reduce_scatter_request_init)**
-
-- **[shm_reduce_scatter_request_destroy](#shm_reduce_scatter_request_destroy)**
-
-- **[shm_reduce_scatter](#shm_reduce_scatter)**
-
-- **[shm_allgather_request_create](#shm_allgather_request_create)**
-
-- **[shm_allgather_request_init](#shm_allgather_request_init)**
-
-- **[shm_allgather_request_destroy](#shm_allgather_request_destroy)**
-
-- **[shm_batch_allgather](#shm_batch_allgather)**
-
-- **[shm_dual_allgather](#shm_dual_allgather)**
 
 本模块为 DeepSeek 共享内存通信接口，通信组大小当前支持 8 或 16。请求按 create → 分配共享内存（如需要）→ init → 通信 → destroy 的顺序使用。`extra_buffers`、`fence_buffers` 和跨进程通信缓冲区必须为各进程可访问的共享内存。
 
@@ -2621,16 +2449,6 @@ kutacc::shm_dual_allgather(
 
 源码模块：`kunpeng/kutacc/src/mt`。
 
-- **[get_thread_num](#get_thread_num)**
-
-- **[get_thread_id](#get_thread_id)**
-
-- **[parallel_for](#parallel_for)**
-
-- **[parallel_barrier](#parallel_barrier)**
-
-- **[global_parallel_launch](#global_parallel_launch)**
-
 `parallel_for` 的处理区间为 `[begin, end)`，`grain_size` 必须大于 0；回调接收各任务的起止位置。并行后端由库的构建配置决定。
 
 ###### get_thread_num
@@ -2772,18 +2590,6 @@ kutacc::global_parallel_launch(f);
 ##### async
 
 源码模块：`kunpeng/kutacc/src/async`。
-
-- **[async_tg_task_submit](#async_tg_task_submit)**
-
-- **[async_tg_wait](#async_tg_wait)**
-
-- **[async_tg_create](#async_tg_create)**
-
-- **[async_tg_destroy](#async_tg_destroy)**
-
-- **[async_tg_get_thread_num](#async_tg_get_thread_num)**
-
-- **[async_tg_get_thread_id](#async_tg_get_thread_id)**
 
 相关类型：`typedef struct kuasync_exec *async_tg_h;`。先创建线程组并检查返回值，再提交任务；任务参数在任务完成前保持有效，等待完成后销毁线程组。注意创建成功返回 1，与通用状态码不同。
 
@@ -2961,8 +2767,6 @@ auto result = kutacc::async_tg_get_thread_id();
 
 源码模块：`kunpeng/kutacc/src/mul_scalar_add`。
 
-- **[mul_scalar_add](#mul_scalar_add-1)**
-
 ###### mul_scalar_add
 
 执行逐元素标量乘法与可选累加：`o_ptr[i] = (load_output ? o_ptr[i] : 0) + alpha * i_ptr[i]`。
@@ -2998,8 +2802,6 @@ kutacc::mul_scalar_add(i_ptr, o_ptr, num, alpha, load_output);
 ##### math
 
 源码模块：`kunpeng/kutacc/src/math`。
-
-- **[scale_softmax](#scale_softmax)**
 
 ###### scale_softmax
 
@@ -3039,8 +2841,6 @@ kutacc::scale_softmax(act, act_stride, scale, buf, buf_stride, height, width);
 ##### rope
 
 源码模块：`kunpeng/kutacc/src/rope`。
-
-- **[rope](#rope-1)**
 
 ###### rope
 
@@ -3086,8 +2886,6 @@ kutacc::rope(position_ids, q, k, q_out, k_out, cos_sin_cache);
 
 源码模块：`kunpeng/kutacc/src/silu_mul`。
 
-- **[silu_mul_quant](#silu_mul_quant)**
-
 ###### silu_mul_quant
 
 将 gate 部分经 SiLU 激活后与 up 部分相乘，再按行量化为 INT8；输入缓冲区的后半部分会被中间结果覆盖。
@@ -3123,71 +2921,9 @@ kutacc::silu_mul_quant(gateupsize, gateupnumel, outdata_ptr, gateupdata_ptr, onl
 
 #### AlphaFold3 接口
 
-- **[alphafold3/attention](#alphafold3attention)**
-
-- **[alphafold3/transpose](#alphafold3transpose)**
-
-- **[alphafold3/adap_zero_init](#alphafold3adap_zero_init)**
-
-- **[alphafold3/adap_layernorm](#alphafold3adap_layernorm)**
-
-- **[alphafold3/pack_weight](#alphafold3pack_weight)**
-
-- **[alphafold3/transitionblock_pairformer](#alphafold3transitionblock_pairformer)**
-
-- **[alphafold3/trianglemultiplication](#alphafold3trianglemultiplication)**
-
-- **[alphafold3/communication](#alphafold3communication)**
-
-- **[alphafold3/outer_product_mean](#alphafold3outer_product_mean)**
-
-- **[glu](#glu)**
-
 ##### alphafold3/attention
 
 源码模块：`kunpeng/kutacc/src/alphafold3/attention`。
-
-- **[msa_attention_sme](#msa_attention_sme)**
-
-- **[msa_attention_linear](#msa_attention_linear)**
-
-- **[msa_attention_out](#msa_attention_out)**
-
-- **[cross_pack_pair_logits](#cross_pack_pair_logits)**
-
-- **[self_pack_pair_logits](#self_pack_pair_logits)**
-
-- **[grid_pack_pair_logits](#grid_pack_pair_logits)**
-
-- **[grid_flash_attn_mask_bias_bf16_hd16](#grid_flash_attn_mask_bias_bf16_hd16)**
-
-- **[self_flash_attn_mask_bias_bf16_hd24](#self_flash_attn_mask_bias_bf16_hd24)**
-
-- **[cross_flash_attn_mask_bias_bf16_hd32](#cross_flash_attn_mask_bias_bf16_hd32)**
-
-- **[grid_flash_attn_mask_bias_bf16_hd32](#grid_flash_attn_mask_bias_bf16_hd32)**
-
-- **[self_flash_attn_mask_bias_bf16_hd48](#self_flash_attn_mask_bias_bf16_hd48)**
-
-- **[self_attention_out](#self_attention_out)**
-
-- **[self_attention_linear_transpose_nosingle](#self_attention_linear_transpose_nosingle)**
-
-- **[self_attention_linear_transpose](#self_attention_linear_transpose)**
-
-- **[cross_attention_out_pack](#cross_attention_out_pack)**
-
-- **[cross_attention_linear_transpose](#cross_attention_linear_transpose)**
-
-- **[mask_b2f](#mask_b2f)**
-
-- **[gridself_layernorm_bias_bf16_pack](#gridself_layernorm_bias_bf16_pack)**
-
-- **[gridself_attention_out](#gridself_attention_out)**
-
-- **[gridself_attention_bias_linear](#gridself_attention_bias_linear)**
-
-- **[gridself_attention_linear_transpose_trans](#gridself_attention_linear_transpose_trans)**
 
 ###### msa_attention_sme
 
@@ -4012,8 +3748,6 @@ kutacc::gridself_attention_linear_transpose_trans(
 
 源码模块：`kunpeng/kutacc/src/alphafold3/transpose.cpp`。
 
-- **[mha_transpose_s_h](#mha_transpose_s_h)**
-
 ###### mha_transpose_s_h
 
 将 BF16 张量布局由 `[B, N, H, D]` 转换为 `[B, H, N, D]`。
@@ -4050,10 +3784,6 @@ kutacc::mha_transpose_s_h(in, o, B, H, N, D);
 ##### alphafold3/adap_zero_init
 
 源码模块：`kunpeng/kutacc/src/alphafold3/adap_zero_init.cpp`。
-
-- **[linear_nobias](#linear_nobias)**
-
-- **[linear_bias_sigmoid](#linear_bias_sigmoid)**
 
 ###### linear_nobias
 
@@ -4140,12 +3870,6 @@ kutacc::linear_bias_sigmoid(
 ##### alphafold3/adap_layernorm
 
 源码模块：`kunpeng/kutacc/src/alphafold3/adap_layernorm.cpp`。
-
-- **[layernorm_noparams](#layernorm_noparams)**
-
-- **[layernorm_pack_bf16](#layernorm_pack_bf16)**
-
-- **[adpln_merge_bf16](#adpln_merge_bf16)**
 
 ###### layernorm_noparams
 
@@ -4255,10 +3979,6 @@ kutacc::adpln_merge_bf16(x, s_c, s_w, s_b, c_b2, B, M, D, D1, pack_x, dopack);
 
 源码模块：`kunpeng/kutacc/src/alphafold3/pack_weight.cpp`。
 
-- **[bgemm_pack_weight_bf16](#bgemm_pack_weight_bf16)**
-
-- **[glu_pack_weight](#glu_pack_weight)**
-
 ###### bgemm_pack_weight_bf16
 
 将 BF16 BGEMM 权重打包为 SME 分块布局。
@@ -4335,8 +4055,6 @@ kutacc::glu_pack_weight(wptr, packed_weight, num_channels, num_intermediate, has
 
 源码模块：`kunpeng/kutacc/src/alphafold3/transitionblock_pairformer.cpp`。
 
-- **[transitionblock_out](#transitionblock_out)**
-
 ###### transitionblock_out
 
 执行 Pairformer transition block 的前馈输出融合。
@@ -4374,16 +4092,6 @@ kutacc::transitionblock_out(act, weights, out, batch, seq_len, nchannels, nheads
 ##### alphafold3/trianglemultiplication
 
 源码模块：`kunpeng/kutacc/src/alphafold3/trianglemultiplication.cpp`。
-
-- **[pack_kernel_eq1](#pack_kernel_eq1)**
-
-- **[einsum_eq1](#einsum_eq1)**
-
-- **[pack_kernel_eq2](#pack_kernel_eq2)**
-
-- **[einsum_eq2](#einsum_eq2)**
-
-- **[trianglemultiplication](#trianglemultiplication)**
 
 ###### pack_kernel_eq1
 
@@ -4554,12 +4262,6 @@ kutacc::trianglemultiplication(input, input_act, output_w, gating_w, output, gat
 
 源码模块：`kunpeng/kutacc/src/alphafold3/communication`。
 
-- **[shm_all2all](#shm_all2all)**
-
-- **[shm_all_gather_dim1](#shm_all_gather_dim1)**
-
-- **[shm_all_gather](#shm_all_gather)**
-
 本模块的三个模板通信接口当前仅支持 8 个进程。调用前准备好共享内存接收缓冲区、有效的进程编号及 KuPL 共享内存窗口；返回的聚合结果指针指向通信缓冲区。
 
 ###### shm_all2all
@@ -4711,9 +4413,6 @@ auto result = kutacc::shm_all_gather(
 
 源码模块：`kunpeng/kutacc/src/alphafold3/outer_product_mean.cpp`。
 
-- **[default_block_size](#default_block_size)**
-
-- **[outer_product_mean](#outer_product_mean)**
 
 ###### default_block_size
 
@@ -4805,16 +4504,6 @@ kutacc::outer_product_mean(
 ##### glu
 
 源码模块：`kunpeng/kutacc/src/glu`。
-
-- **[glu_pack_weight_bf16](#glu_pack_weight_bf16)**
-
-- **[glu_pack_left_bf16](#glu_pack_left_bf16)**
-
-- **[glu_sigmoid](#glu_sigmoid)**
-
-- **[glu_mask_permute](#glu_mask_permute)**
-
-- **[glu_swish](#glu_swish)**
 
 本模块实现位于 `src/glu`，公开声明位于 AlphaFold3 头文件区域，因此归入 AlphaFold3 接口。`glu_swish` 当前显式实例化的类型组合为 `(bfloat16_t, bfloat16_t, bfloat16_t, bfloat16_t)`、`(float, bfloat16_t, float, float)` 和 `(float, float, float, float)`。
 
